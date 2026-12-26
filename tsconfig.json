@@ -1,0 +1,3 @@
+{ "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "resolveJsonModule": true, "types": ["node", "react"], "paths": { "@/*": ["./src/*"] } },
+  "include": ["src", "tests", "app.config.ts", "expo-env.d.ts", ".expo/types/**/*.ts"], "exclude": ["node_modules", "supabase"] }
