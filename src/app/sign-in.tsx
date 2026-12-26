@@ -40,18 +40,23 @@ export default function SignIn() {
   );
   return (
     <Screen>
-      <Heading title={mode === 'up' ? 'Make an account' : 'Sign in'} right={<Button small kind="secondary" label="Close" onPress={leave} />} />
+      <Heading title={Platform.OS === 'ios' ? 'Your account' : mode === 'up' ? 'Make an account' : 'Sign in'} right={<Button small kind="secondary" label="Close" onPress={leave} />} />
       <View style={{ padding: 24, gap: 16 }}>
-        <T tone="body">{mode === 'up' ? 'Free. Your map so far comes with you.' : 'Your map is waiting.'}</T>
+        <T tone="body">{mode === 'up' ? 'Free. Your map so far comes with you.' : 'Your map is waiting.'}{Platform.OS === 'ios' ? ' No password to remember.' : ''}</T>
         {Platform.OS === 'ios' && (
           <AppleAuthentication.AppleAuthenticationButton cornerRadius={24} style={{ height: 48 }} buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE} onPress={() => void run(signInWithApple)} />
         )}
-        <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="username" autoComplete="email" />
-        <Field label={mode === 'up' ? 'Password (8 or more characters)' : 'Password'} value={password} onChangeText={setPassword} secureTextEntry textContentType={mode === 'up' ? 'newPassword' : 'password'} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} onSubmitEditing={() => void submit()} />
         {note ? <T accessibilityLiveRegion="polite">{note}</T> : null}
-        <Button label={mode === 'up' ? 'Make account' : 'Sign in'} busy={busy} disabled={!email.includes('@') || password.length < 8} onPress={() => void submit()} />
-        <Link label={mode === 'up' ? 'I have an account' : 'Make a new account'} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setNote(''); }} />
+        {/* The iPhone app signs in with Apple only. Email is kept for the web build that the tests drive. */}
+        {Platform.OS !== 'ios' && (
+          <>
+            <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="username" autoComplete="email" />
+            <Field label={mode === 'up' ? 'Password (8 or more characters)' : 'Password'} value={password} onChangeText={setPassword} secureTextEntry textContentType={mode === 'up' ? 'newPassword' : 'password'} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} onSubmitEditing={() => void submit()} />
+            <Button label={mode === 'up' ? 'Make account' : 'Sign in'} busy={busy} disabled={!email.includes('@') || password.length < 8} onPress={() => void submit()} />
+            <Link label={mode === 'up' ? 'I have an account' : 'Make a new account'} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setNote(''); }} />
+          </>
+        )}
       </View>
     </Screen>
   );

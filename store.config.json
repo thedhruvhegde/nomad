@@ -9,7 +9,7 @@
         "title": "Nomad: Study Timer Road Trip",
         "subtitle": "Pomodoro focus & unlock cities",
         "promoText": "Study 30 minutes and you are in the next city. Pick a place, focus, and watch your map fill with gold. Free, with no ads.",
-        "description": "Every minute you focus moves you one minute down a real road.\n\nPick a city near you. Start the timer. Study. When you arrive, that city turns gold on your map and becomes your next starting point. Keep going until you have crossed the country.\n\nDRIVE REAL ROADS\n- Choose from 20,000+ US cities and towns\n- Real routes and real drive times\n- A black-and-white terrain map that fills in as you study\n- Long trips carry over between sessions\n\nSTAY FOCUSED\n- Pomodoro timer with your own focus and break lengths\n- Rest stops when it is time for a break\n- Keeps counting when your phone is locked\n\nSEE YOUR STUDY LIFE\n- Tag up to 3 subjects per session\n- A calendar of every day you studied\n- Time by subject, streaks and your best hours\n\nBRING FRIENDS\n- Add friends by username\n- Weekly focus leaderboard\n- Flip each other's profile cards\n\nNo account needed to start. Your timer and map keep working offline.\n\nGood for homework, finals, the SAT, MCAT, LSAT or bar exam, coding, reading and deep work.",
+        "description": "Every minute you focus moves you one minute down a real road.\n\nPick a city near you. Start the timer. Study. When you arrive, that city turns gold on your map and becomes your next starting point. Keep going until you have crossed the country.\n\nDRIVE REAL ROADS\n- Choose from 20,000+ US cities and towns\n- Real routes and real drive times\n- A black-and-white terrain map that fills in as you study\n- Long trips carry over between sessions\n\nSTAY FOCUSED\n- Pomodoro timer with your own focus and break lengths\n- Rest stops when it is time for a break\n- Keeps counting when your phone is locked\n\nSEE YOUR STUDY LIFE\n- Tag up to 3 subjects per session\n- A calendar of every day you studied\n- Time by subject, streaks and your best hours\n\nBRING FRIENDS\n- Add friends by username\n- Weekly focus leaderboard\n- Flip each other's profile cards\n\nNo account needed to start, no ads, and your timer and map keep working offline. Sign in with Apple when you want friends and your map on every device.\n\nGood for homework, finals, the SAT, MCAT, LSAT or bar exam, coding, reading and deep work.",
         "keywords": ["homework", "exam", "student", "productivity", "concentration", "tracker", "habit", "adhd", "college", "map", "travel", "friends", "work"],
         "marketingUrl": "https://thedhruvhegde.github.io/nomad/",
         "supportUrl": "https://thedhruvhegde.github.io/nomad/support.html",
@@ -18,7 +18,7 @@
       }
     },
     "advisory": {
-      "alcoholTobaccoOrDrugUseOrReferences": "NONE", "contests": "NONE", "gamblingSimulated": "NONE", "horrorOrFearThemes": "NONE",
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE", "contests": "INFREQUENT_OR_MILD", "gamblingSimulated": "NONE", "horrorOrFearThemes": "NONE",
       "matureOrSuggestiveThemes": "NONE", "medicalOrTreatmentInformation": "NONE", "profanityOrCrudeHumor": "NONE",
       "sexualContentGraphicAndNudity": "NONE", "sexualContentOrNudity": "NONE", "violenceCartoonOrFantasy": "NONE", "violenceRealistic": "NONE",
       "violenceRealisticProlongedGraphicOrSadistic": "NONE", "gunsOrOtherWeapons": "NONE", "gambling": false, "unrestrictedWebAccess": false,

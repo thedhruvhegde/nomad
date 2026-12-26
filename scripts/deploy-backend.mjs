@@ -22,8 +22,8 @@ for (const f of readdirSync('supabase/migrations').sort()) {
   console.log('applied', f);
 }
 const bundle = process.env.NOMAD_BUNDLE_ID ?? 'com.nomadstudy.app';
-await api('PATCH', '/config/auth', { mailer_autoconfirm: true, password_min_length: 8, external_apple_enabled: true, external_apple_client_id: bundle });
-console.log('auth: email and Sign in with Apple on');
+await api('PATCH', '/config/auth', { external_email_enabled: false, mailer_autoconfirm: true, password_min_length: 8, external_apple_enabled: true, external_apple_client_id: bundle });
+console.log('auth: Sign in with Apple only');
 const form = new FormData();
 form.append('metadata', JSON.stringify({ name: 'route', entrypoint_path: 'index.ts', verify_jwt: true }));
 form.append('file', new Blob([readFileSync('supabase/functions/route/index.ts')], { type: 'application/typescript' }), 'index.ts');

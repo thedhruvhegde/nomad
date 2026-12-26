@@ -34,6 +34,6 @@ Add yourself under TestFlight, Internal Testing. In App Store Connect, fill in A
 Request [Family Controls (Distribution)](https://developer.apple.com/contact/request/family-controls-distribution) for `com.nomadstudy.app` and the same ID ending in `.ActivityMonitorExtension`, `.ShieldAction` and `.ShieldConfiguration`. Blocking stays out of the app until all four are approved. Then set `NOMAD_SCREEN_TIME=1`, rerun `eas credentials` and build.
 
 ## Before the public launch
-- Connect an email sender to Supabase and add password reset.
+- Sign-in is Apple only. Email accounts stay off until there is an email sender and a password reset.
 - The public OSRM server has no uptime promise. Host your own and set `OSRM_URL` on the function if usage grows.
 - Read the `reports` table regularly; Apple expects reports to be handled.

@@ -1,4 +1,5 @@
 // Checks a real Supabase project with two throwaway accounts, then deletes them.
+// Email sign-in is off in production. With SUPABASE_PROJECT_REF set, this turns it on for the run and off again after.
 // Usage: EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... npm run test:live
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -8,6 +9,14 @@ const client = () => createClient(url, key, { auth: { persistSession: false } })
 const run = randomUUID().slice(0, 8), password = randomUUID();
 const ok = (r) => { if (r.error) throw new Error(r.error.message ?? String(r.error)); return r.data; };
 const fails = async (p, re, what) => { const { error } = await p; assert.ok(error, `${what}: should be refused`); assert.match(error.message, re, what); };
+const ref = process.env.SUPABASE_PROJECT_REF;
+const email = async (on) => {
+  if (!ref) return;
+  const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth`, { method: 'PATCH', headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN ?? 'sbp_proxy'}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ external_email_enabled: on }) });
+  if (!r.ok) throw new Error(`auth config: ${r.status}`);
+  if (on) await new Promise((f) => setTimeout(f, 5000));
+};
+await email(true);
 const users = [];
 const step = async (name, fn) => { await fn(); console.log('ok', name); };
 try {
@@ -71,6 +80,8 @@ try {
   });
 } finally {
   for (const u of users) { const { error } = await u.c.rpc('delete_account'); if (error) console.error('could not delete', u.name, error.message); }
+  if (!users.length) await email(false);
 }
 for (const u of users) assert.ok((await client().auth.signInWithPassword({ email: `nomad-test-${run}-${u.name[2]}@example.com`, password })).error, 'account survived deletion');
+await email(false);
 console.log('ok delete account\nlive test passed');

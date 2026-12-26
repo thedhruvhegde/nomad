@@ -80,6 +80,7 @@ export default function Settings() {
           {deleting ? (
             <View style={{ gap: 8 }}>
               <T>This erases your account, map and history for good.</T>
+              <T as="small" tone="body">To also stop using your Apple Account with Nomad, open iOS Settings, tap your name, then Sign in with Apple.</T>
               <Button label="Delete everything" onPress={() => run(async () => { await deleteAccount(); router.replace('/'); })} />
               <Button kind="secondary" label="Keep my account" onPress={() => setDeleting(false)} />
             </View>
