@@ -1,8 +1,28 @@
 {
-  "cli": { "version": ">=28.0.0", "appVersionSource": "remote" },
-  "build": {
-    "production": { "distribution": "store", "autoIncrement": true, "environment": "production", "node": "22.24.0" },
-    "simulator": { "distribution": "internal", "ios": { "simulator": true }, "environment": "production" }
+  "cli": {
+    "version": ">=28.0.0",
+    "appVersionSource": "remote"
   },
-  "submit": { "production": { "ios": {} } }
+  "build": {
+    "production": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "environment": "production",
+      "node": "22.24.0"
+    },
+    "simulator": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "environment": "production"
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6852508791"
+      }
+    }
+  }
 }
