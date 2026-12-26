@@ -1,5 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { explain, useAuth } from '../lib/auth';
@@ -9,7 +9,8 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function SignIn() {
   const { me, signIn, signUp, signInWithApple, saveProfile } = useAuth();
-  const [mode, setMode] = useState<'up' | 'in'>('up');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<'up' | 'in'>(params.mode === 'in' ? 'in' : 'up');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');

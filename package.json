@@ -60,6 +60,7 @@
     "build:web": "expo export -p web --output-dir dist/web",
     "test:e2e": "EXPO_PUBLIC_SUPABASE_URL=https://test.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=anon npm run build:web && node scripts/e2e.cjs",
     "data": "node scripts/build-data.mjs",
+    "test:live": "NODE_USE_ENV_PROXY=1 node scripts/live-test.mjs",
     "deploy:backend": "NODE_USE_ENV_PROXY=1 node scripts/deploy-backend.mjs"
   }
 }

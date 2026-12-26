@@ -56,7 +56,7 @@ export default function Welcome() {
             <Field label="Or type your city" placeholder="Canton, MI" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
             {results.map((c) => <Row key={c.id} onPress={() => setPicked(c)} label={cityLabel(c)}><T as="body">{cityLabel(c)}</T></Row>)}
             {query.trim().length > 2 && !results.length && <T tone="body">No US city matches. Check the spelling.</T>}
-            {supabase && <Link label="I have an account" onPress={() => router.push('/sign-in')} />}
+            {supabase && <Link label="I have an account" onPress={() => router.push('/sign-in?mode=in')} />}
           </>
         )}
       </View>

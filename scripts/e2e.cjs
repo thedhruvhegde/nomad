@@ -59,6 +59,7 @@ let dump = async () => {};
   const scroll = (y) => page.evaluate((y) => { for (const e of document.querySelectorAll('div')) if (e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY === 'auto' && e.offsetParent && e.clientHeight > 300) e.scrollTop = y; }, y);
 
   await page.goto(base); await page.getByText('Study your way across the map').waitFor(); await shot('01-welcome');
+  await page.getByText('I have an account').click(); await page.getByRole('heading', { name: 'Sign in' }).waitFor(); await tap('Close');
   await page.getByLabel('Or type your city').fill('canton, mi'); await tap('Canton, MI'); await shot('02-home');
   await tap('Start in Canton'); await page.getByText('Where to?').waitFor(); await shot('03-plan');
   await tap('See every city in range'); await page.getByText(/cities within 30m of Canton/).waitFor(); await shot('03b-cities');

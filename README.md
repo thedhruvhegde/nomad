@@ -15,6 +15,7 @@ A free study timer that drives you across the country. Pick a city, focus, and m
     npm run typecheck && npm test   # logic
     npm run test:db                 # schema and privacy rules, on a throwaway Postgres 16
     npm run test:e2e                # whole app in Chromium; screenshots land in dist/shots
+    npm run test:live               # two throwaway accounts on your real Supabase project
     npx expo start --web
 
 Setup and release: [SETUP.md](SETUP.md). Listing text: [store/app-store.md](store/app-store.md).
