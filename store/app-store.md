@@ -13,5 +13,8 @@ Collects data: yes. Everything below is linked to the user, used for App Functio
 - Identifiers: User ID
 - Usage Data: Product Interaction (study sessions and drives)
 
+## Age rating (answer by hand in App Information)
+The upload tool does not support Apple's newer social media question yet, so this form is manual. Everything is None or No, except user-generated content: Yes (usernames and bios). Read Apple's definition for social media. Nomad has friends, profiles and a leaderboard, but no feed, posts, comments or messages.
+
 ## Review notes to paste
 No account is needed: pick a city and start a drive. Accounts add friends and sync. Profiles can be reported and blocked from the profile screen, and accounts are deleted under Settings.
