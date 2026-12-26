@@ -1,11 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { explain } from '../../lib/auth';
 import { social, type PublicProfile } from '../../lib/social';
-import { Button, Heading, Link, Screen, Section, T } from '../../ui/kit';
+import { Button, Heading, Link, Loading, Screen, Section, T } from '../../ui/kit';
 import { ProfileStats } from '../../ui/ProfileView';
-import { color } from '../../ui/theme';
 
 const NONE: never[] = [];
 const back = () => (router.canGoBack() ? router.back() : router.replace('/ranks'));
@@ -24,7 +23,7 @@ export default function User() {
     <Screen>
       <Heading title={p ? p.username : 'Profile'} right={<Button small kind="secondary" label="Close" onPress={back} />} />
       {note ? <T accessibilityLiveRegion="polite" style={{ padding: 24 }}>{note}</T> : null}
-      {p === undefined && !note && <ActivityIndicator color={color.ink} />}
+      {p === undefined && !note && <View style={{ paddingHorizontal: 24 }}><Loading rows={4} /></View>}
       {p === null && <T style={{ padding: 24 }}>That profile is not available.</T>}
       {p && (
         <>

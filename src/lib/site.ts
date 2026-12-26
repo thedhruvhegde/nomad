@@ -1,0 +1,3 @@
+import Constants from 'expo-constants';
+const extra = Constants.expoConfig?.extra as { site?: string } | undefined;
+export const SITE = extra?.site ?? '';

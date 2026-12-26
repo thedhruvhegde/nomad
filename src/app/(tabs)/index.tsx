@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cityById, cityLabel, searchCities, type City } from '../../core/cities';
@@ -11,7 +11,7 @@ import { splitAt, type Route } from '../../core/route';
 import { getRoute } from '../../lib/routing';
 import { setState, startDrive, unlockedIds, useStore } from '../../lib/store';
 import { Icon } from '../../ui/art';
-import { Button, Chip, Field, Pills, Row, Sheet, T } from '../../ui/kit';
+import { Button, Chip, Field, Pills, Row, Sheet, T, Touch } from '../../ui/kit';
 import { NomadMap } from '../../ui/map/NomadMap';
 import type { MapCity, MapRoute } from '../../ui/map/style';
 import { color, MAX_WIDTH, radius } from '../../ui/theme';
@@ -95,7 +95,7 @@ export default function Plan() {
     return (
       <Animated.View entering={FadeIn.duration(150)} style={{ flex: 1, backgroundColor: color.canvas, paddingTop: inset.top + 12, paddingHorizontal: 24, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to map" hitSlop={12} onPress={() => { setPanel('map'); setQuery(''); }}><Icon name="back" /></Pressable>
+          <Touch accessibilityRole="button" accessibilityLabel="Back to map" hitSlop={12} onPress={() => { setPanel('map'); setQuery(''); }}><Icon name="back" /></Touch>
           {panel === 'search' ? <View style={{ flex: 1 }}><Field label="Search any US city" hideLabel placeholder="Search any US city" value={query} onChangeText={setQuery} autoFocus autoCorrect={false} returnKeyType="search" /></View> : <T as="heading">Start from</T>}
         </View>
         <FlatList data={list} keyExtractor={(r) => String(r.city.id)} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={16}
@@ -114,10 +114,10 @@ export default function Plan() {
   return (
     <View style={{ flex: 1, backgroundColor: color.canvas }}>
       <NomadMap cities={cities} routes={routes} car={at?.at ?? null} focus={focus} padding={padding} onCity={(id) => { const c = cityById(id); if (c && c.id !== from.id) pick(c); }} />
-      <Pressable accessibilityRole="search" accessibilityLabel="Search cities" onPress={() => setPanel('search')}
+      <Touch accessibilityRole="search" accessibilityLabel="Search cities" onPress={() => setPanel('search')}
         style={{ position: 'absolute', top: inset.top + 12, left: 24, right: 24, height: 48, borderRadius: radius.full, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.canvas, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 }}>
         <Icon name="search" size={20} /><T tone="body">Search any US city</T>
-      </Pressable>
+      </Touch>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }} onLayout={(e) => setSheet(Math.round(e.nativeEvent.layout.height))}>
         <Sheet bottom={0}>
@@ -153,7 +153,7 @@ export default function Plan() {
                   <T as="title" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{goal.name}</T>
                   <T as="small" tone="body">{resumed ? `${duration(left)} of road left` : route ? `${miles(route.meters).toFixed(1)} miles, ${duration(route.seconds)} drive${route.estimated ? ' (estimate)' : ''}` : 'Finding the road...'}</T>
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={clear} style={{ width: 32, height: 32, borderRadius: 32, backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} /></Pressable>
+                <Touch accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={clear} style={{ width: 32, height: 32, borderRadius: 32, backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} /></Touch>
               </View>
               <View style={{ gap: 8 }}>
                 <T as="smallStrong">Study for</T>

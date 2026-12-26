@@ -1,3 +1,5 @@
+![Nomad: study your way across the map](docs/banner.png)
+
 # Nomad
 
 A free study timer that drives you across the country. Pick a city, focus, and move down the real road to it. Arrive and the city turns gold on your map.

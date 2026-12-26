@@ -1,14 +1,15 @@
-import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform, View } from 'react-native';
+import { AppState, View } from 'react-native';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cityById } from '../core/cities';
 import { boundsOf, miles, type LngLat } from '../core/geo';
 import { clockText, duration, elapsedSeconds, tick } from '../core/pomodoro';
 import { splitAt } from '../core/route';
 import { armBlocking, disarmBlocking } from '../lib/blocker';
+import { feel } from '../lib/feel';
 import { cancelAlerts, scheduleAlerts } from '../lib/notify';
 import { finishDrive, getState, togglePause, useStore } from '../lib/store';
 import { sync } from '../lib/sync';
@@ -22,6 +23,14 @@ export default function Drive() {
   const leaving = useRef(false); // finishing clears the drive just before we navigate to the ticket
   if (!ready) return leaving.current ? null : <Redirect href="/" />;
   return <Dashboard onLeave={() => { leaving.current = true; }} />;
+}
+
+/** Glides between the once-a-tick updates, so the bar never jumps. */
+function Fill({ to }: { to: number }) {
+  const at = useSharedValue(to);
+  useEffect(() => { at.value = withTiming(to, { duration: 600, easing: Easing.linear }); }, [to]);
+  const style = useAnimatedStyle(() => ({ width: `${at.value * 100}%` }));
+  return <Animated.View style={[{ height: 8, borderRadius: 8, backgroundColor: color.gold }, style]} />;
 }
 
 function Dashboard({ onLeave }: { onLeave(): void }) {
@@ -59,7 +68,7 @@ function Dashboard({ onLeave }: { onLeave(): void }) {
     void scheduleAlerts(active.phases, at, goal.name).catch(() => {});
     void armBlocking(active.phases, at).catch(() => {});
   }, [paused, active.clock]);
-  useEffect(() => { if (t.index > 0 && Platform.OS !== 'web' && AppState.currentState === 'active') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }, [t.index]);
+  useEffect(() => { if (t.index > 0 && AppState.currentState === 'active') feel('success'); }, [t.index]);
 
   function end() {
     if (ended.current) return;
@@ -91,19 +100,19 @@ function Dashboard({ onLeave }: { onLeave(): void }) {
             <T as="small" tone="body">{[rounds > 1 && `Round ${round} of ${rounds}`, ...active.tags].filter(Boolean).join(', ') || 'Focus'}</T>
           </View>
           <View accessible accessibilityLabel={`${Math.round(fraction * 100)} percent of the way to ${goal.name}`} style={{ gap: 8 }}>
-            <View style={{ height: 8, borderRadius: 8, backgroundColor: '#f0f0f0', overflow: 'hidden' }}><View style={{ height: 8, borderRadius: 8, width: `${fraction * 100}%`, backgroundColor: color.gold }} /></View>
+            <View style={{ height: 8, borderRadius: 8, backgroundColor: '#f0f0f0', overflow: 'hidden' }}><Fill to={fraction} /></View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <T as="caption" tone="body">{miles(view.meters).toFixed(1)} of {miles(trip.meters).toFixed(1)} mi</T>
               <T as="caption" tone="body">{there ? 'arrived' : `${duration(trip.seconds - driven)} of road left`}</T>
             </View>
           </View>
           {confirm ? (
-            <View style={{ gap: 12 }}>
+            <Animated.View key="confirm" entering={FadeIn.duration(180)} style={{ gap: 12 }}>
               <T as="small" tone="charcoal" style={{ textAlign: 'center' }}>{t.focused < 60 ? 'Under a minute is not saved. End anyway?' : `Your ${duration(t.focused)} and your spot on the road are saved.`}</T>
               <View style={{ flexDirection: 'row', gap: 12 }}><Button style={{ flex: 1 }} label="Keep going" onPress={() => setConfirm(false)} /><Button style={{ flex: 1 }} kind="secondary" label="End drive" onPress={end} /></View>
-            </View>
+            </Animated.View>
           ) : (
-            <View style={{ flexDirection: 'row', gap: 12 }}><Button style={{ flex: 1 }} label={paused ? 'Resume' : 'Pause'} onPress={togglePause} /><Button style={{ flex: 1 }} kind="secondary" label="End" onPress={() => setConfirm(true)} /></View>
+            <Animated.View key="controls" entering={FadeIn.duration(180)} style={{ flexDirection: 'row', gap: 12 }}><Button style={{ flex: 1 }} label={paused ? 'Resume' : 'Pause'} onPress={togglePause} /><Button style={{ flex: 1 }} kind="secondary" label="End" onPress={() => setConfirm(true)} /></Animated.View>
           )}
         </Sheet>
       </View>

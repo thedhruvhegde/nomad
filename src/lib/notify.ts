@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { getState } from './store';
 import type { Phase } from '../core/pomodoro';
 
 if (Platform.OS !== 'web') {
@@ -12,6 +13,7 @@ if (Platform.OS !== 'web') {
 export async function scheduleAlerts(phases: Phase[], from: number, city: string) {
   if (Platform.OS === 'web') return;
   await cancelAlerts();
+  if (!getState().alerts) return;
   const { granted } = await Notifications.requestPermissionsAsync();
   if (!granted) return;
   let at = 0;
@@ -33,4 +35,8 @@ export async function scheduleAlerts(phases: Phase[], from: number, city: string
 }
 export async function cancelAlerts() {
   if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync();
+}
+/** True when iOS will show alerts, asking first if it has not been asked. */
+export async function allowAlerts(): Promise<boolean> {
+  return Platform.OS === 'web' || (await Notifications.requestPermissionsAsync()).granted;
 }

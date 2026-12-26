@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { explain, useAuth } from '../lib/auth';
 import { AppPicker, authorizeBlocking, blockedSummary, blockingAvailable } from '../lib/blocker';
+import { allowAlerts } from '../lib/notify';
+import { SITE } from '../lib/site';
 import { social } from '../lib/social';
 import { setState, useStore } from '../lib/store';
-import { Button, Chip, Field, Heading, Link, Row, Screen, Section, T } from '../ui/kit';
+import { Icon } from '../ui/art';
+import { Button, Chip, Field, Heading, Link, Row, Screen, Section, T, Toggle } from '../ui/kit';
 
-const extra = Constants.expoConfig?.extra as { privacyUrl?: string; supportUrl?: string } | undefined;
 const wrap = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
 
 export default function Settings() {
@@ -20,6 +22,8 @@ export default function Settings() {
   const [note, setNote] = useState('');
   const [picking, setPicking] = useState(false);
   const [blocked, setBlocked] = useState(blockedSummary);
+  const alerts = useStore((s) => s.alerts), haptics = useStore((s) => s.haptics);
+  const [quiet, setQuiet] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [people, setPeople] = useState<{ id: string; username: string }[]>([]);
   useEffect(() => { if (me) social.blocks().then(setPeople, () => {}); }, [me]);
@@ -36,7 +40,8 @@ export default function Settings() {
           <Button label="Save profile" disabled={name.length < 3 || (name === me.username && bio === me.bio)} onPress={() => run(() => saveProfile(name, bio), 'Saved.')} />
         </Section>
       )}
-      <Section title="Pomodoro" right={<Chip label={p.enabled ? 'On' : 'Off'} on={p.enabled} onPress={() => set({ enabled: !p.enabled })} />}>
+      <Section title="Timer">
+        <Toggle label="Pomodoro breaks" hint="Rest stops between focus rounds" on={p.enabled} onChange={(enabled) => set({ enabled })} last />
         {p.enabled && (
           <>
             <T as="small" tone="body">Focus minutes</T><View style={wrap}>{[15, 25, 30, 45, 50].map((n) => <Chip key={n} label={`${n}`} on={p.focus === n} onPress={() => set({ focus: n })} />)}</View>
@@ -44,6 +49,13 @@ export default function Settings() {
             <T as="small" tone="body">Long break, every {p.every} rounds</T><View style={wrap}>{[10, 15, 20, 30].map((n) => <Chip key={n} label={`${n}`} on={p.longRest === n} onPress={() => set({ longRest: n })} />)}</View>
           </>
         )}
+      </Section>
+      <Section title="Alerts">
+        <View>
+          <Toggle label="Notifications" hint="When a break starts, ends, or you arrive" on={alerts} onChange={(on) => { setState({ alerts: on }); setQuiet(false); if (on) void allowAlerts().then((ok) => setQuiet(!ok), () => {}); }} />
+          <Toggle label="Vibration" on={haptics} onChange={(on) => setState({ haptics: on })} last />
+        </View>
+        {quiet && <Link label="Notifications are off in iOS Settings. Open Settings" onPress={() => void Linking.openSettings()} />}
       </Section>
       {blockingAvailable && (
         <Section title="Blocked apps" right={<T as="small" tone="body">{blocked}</T>}>
@@ -57,9 +69,10 @@ export default function Settings() {
         <Section title="Blocked people">{people.map((x) => <Row key={x.id}><T style={{ flex: 1 }}>@{x.username}</T><Link label="Unblock" onPress={() => run(async () => { await social.unblock(x.id); setPeople((v) => v.filter((y) => y.id !== x.id)); })} /></Row>)}</Section>
       )}
       <Section title="About">
-        {extra?.privacyUrl && <Link label="Privacy policy" onPress={() => void Linking.openURL(extra.privacyUrl!)} />}
-        {extra?.supportUrl && <Link label="Get help" onPress={() => void Linking.openURL(extra.supportUrl!)} />}
+        <Row label="Privacy policy" onPress={() => void Linking.openURL(`${SITE}/privacy.html`)}><T style={{ flex: 1 }}>Privacy policy</T><Icon name="next" size={16} /></Row>
+        <Row label="Get help" onPress={() => void Linking.openURL(`${SITE}/support.html`)}><T style={{ flex: 1 }}>Get help</T><Icon name="next" size={16} /></Row>
         <T as="small" tone="body">Map data © OpenStreetMap contributors, tiles by OpenFreeMap and OpenMapTiles. Terrain from Mapzen tiles on AWS Open Data. Routes by OSRM. City list by GeoNames, CC BY 4.0. State lines by the US Census Bureau.</T>
+        <T as="small" tone="body">Version {Constants.expoConfig?.version}</T>
       </Section>
       {me && (
         <Section title="Account">

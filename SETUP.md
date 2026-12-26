@@ -1,47 +1,39 @@
-# Setup: from this folder to TestFlight
+# Release guide
 
-Never paste keys into chat. Use the secure form Claude opens, or enter them on the service's own site.
+Never paste keys into chat or commit them.
 
-## 1. Apple Developer Program ($99 a year)
-The only required cost: TestFlight and the App Store need it. https://developer.apple.com/programs/enroll
+## Done
+- **Supabase:** schema, sign-in and routing function are live. `npm run deploy:backend` applies later changes; `npm run test:live` checks it.
+- **Expo:** project `@thedhruvhegde/nomad`, with its production variables set.
+- **Listing:** `store.config.json` holds the name, subtitle, description, keywords, categories, age rating and screenshots.
 
-## 2. Supabase (free)
-1. https://supabase.com, New project, name it `nomad`, region East US.
-2. Copy the project ref: the 20 letters in the project's URL.
-3. https://supabase.com/dashboard/account/tokens, make a token named `nomad-deploy`.
-4. `SUPABASE_PROJECT_REF=... npm run deploy:backend` applies the schema, turns on sign-in, deploys the routing function and prints two public values for step 3.
+## 1. App Store Connect (once)
+1. [Identifiers](https://developer.apple.com/account/resources/identifiers): register `com.nomadstudy.app` with Sign in with Apple and Push Notifications.
+2. [Apps](https://appstoreconnect.apple.com/apps), New App: iOS, name `Nomad: Study Timer Road Trip`, English (U.S.), that bundle ID, SKU `nomad-ios`.
+3. App Information shows the numeric Apple ID. It goes in `eas.json` as `submit.production.ios.ascAppId`.
 
-Free projects pause after a week with no traffic. Supabase's built-in email is only for testing, so accounts skip email confirmation for now. **Before a public launch, connect an email sender (such as Resend's free tier) and add password reset.** Sign in with Apple needs neither.
+## 2. Signing (once, on your own computer)
 
-## 3. Expo (free)
-1. Make an account at https://expo.dev and an access token named `nomad-deploy`.
-2. `npx eas-cli init` creates the project. Put its id in `EAS_PROJECT_ID`.
-3. In the project's Environment variables (production) add everything in `.env.example`.
+    git clone https://github.com/thedhruvhegde/nomad && cd nomad && npm install
+    npx eas-cli login
+    npx eas-cli credentials --platform ios
 
-## 4. App Store Connect
-1. https://developer.apple.com/account/resources/identifiers: register `com.nomadstudy.app` with Sign in with Apple and Push Notifications. If it is taken, choose another and set `NOMAD_BUNDLE_ID`.
-2. https://appstoreconnect.apple.com, Apps, New App: name `Nomad: Study Timer Road Trip`, that bundle ID, SKU `nomad-ios`.
-3. Copy the numeric Apple ID from App Information into `eas.json` as `submit.production.ios.ascAppId`.
-4. **Once, on your own computer** (Mac or Windows): run `npx eas-cli credentials --platform ios` in this folder, choose production, sign in to Apple, and let it create the certificate, profile and App Store Connect API key. Expo stores them. Later builds need no Apple login.
+Choose `production`, sign in to Apple, then set up both the build credentials and an App Store Connect API key. Expo stores them, so later builds need no Apple login.
 
-## 5. Ship
+## 3. Website (once)
+On GitHub: Settings, Pages, Deploy from a branch, `master`, `/docs`. Apple requires the privacy page to be live.
+
+## 4. Ship
 
     npx eas-cli build --platform ios --profile production --auto-submit --non-interactive
+    npx eas-cli metadata:push --non-interactive
 
-Then add yourself under TestFlight, Internal Testing.
+Add yourself under TestFlight, Internal Testing. In App Store Connect, fill in App Review contact details and App Privacy (answers in `store/app-store.md`).
 
-## 6. App blocking (start now, it is slow)
-Apple must approve Family Controls (Distribution) for four bundle IDs, one request each: https://developer.apple.com/contact/request/family-controls-distribution
+## App blocking (start now, it is slow)
+Request [Family Controls (Distribution)](https://developer.apple.com/contact/request/family-controls-distribution) for `com.nomadstudy.app` and the same ID ending in `.ActivityMonitorExtension`, `.ShieldAction` and `.ShieldConfiguration`. Blocking stays out of the app until all four are approved. Then set `NOMAD_SCREEN_TIME=1`, rerun `eas credentials` and build.
 
-- `com.nomadstudy.app`
-- `com.nomadstudy.app.ActivityMonitorExtension`
-- `com.nomadstudy.app.ShieldAction`
-- `com.nomadstudy.app.ShieldConfiguration`
-
-Developers report anything from a day to months. Until then blocking stays out of the build. After approval, add the capability to each ID, set `NOMAD_SCREEN_TIME=1`, rerun `eas credentials`, and build.
-
-## 7. Before a public launch
-- Host `site/` (GitHub Pages works), replace `SUPPORT_EMAIL` in its files, and set `NOMAD_SITE_URL`. Apple requires the privacy page.
-- The public OSRM server is a shared demo with no uptime promise. Routes are cached so each pair is fetched once, but at scale host OSRM and set `OSRM_URL` on the function.
-- Read the `reports` table regularly; Apple expects user reports to be handled.
-- Before going open source, choose a license.
+## Before the public launch
+- Connect an email sender to Supabase and add password reset.
+- The public OSRM server has no uptime promise. Host your own and set `OSRM_URL` on the function if usage grows.
+- Read the `reports` table regularly; Apple expects reports to be handled.

@@ -19,6 +19,8 @@ export interface State {
   tags: string[];
   minutes: number;
   pomodoro: PomodoroConfig;
+  alerts: boolean;
+  haptics: boolean;
   /** Ids the server has accepted or permanently refused. Everything else is still queued. */
   sent: Record<string, 'ok' | 'refused'>;
 }
@@ -26,7 +28,7 @@ export interface State {
 const EMPTY: State = {
   home: null, trips: [], sessions: [], active: null,
   tags: ['physics', 'chemistry', 'biology', 'math', 'history', 'coding'],
-  minutes: 30, pomodoro: DEFAULT_POMODORO, sent: {},
+  minutes: 30, pomodoro: DEFAULT_POMODORO, alerts: true, haptics: true, sent: {},
 };
 
 let state: State = EMPTY;

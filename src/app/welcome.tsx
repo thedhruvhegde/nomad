@@ -38,7 +38,7 @@ export default function Welcome() {
   return (
     <Screen>
       <View style={{ paddingHorizontal: 24, paddingTop: 40, gap: 12, alignItems: 'center' }}>
-        <Camel size={104} />
+        <Camel size={112} solid sun />
         <T as="hero" style={{ textAlign: 'center' }} accessibilityRole="header">{picked ? `Start in ${picked.name}?` : 'Study your way across the map'}</T>
         <T tone="body" style={{ textAlign: 'center' }}>{picked ? 'This is your first city. Every minute you focus drives you a minute down a real road.' : 'Pick a city. Focus. Arrive. Take it.'}</T>
       </View>

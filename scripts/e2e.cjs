@@ -15,8 +15,8 @@ let dump = async () => {};
   await new Promise((r) => server.listen(0, r));
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true });
-  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: Number(process.env.SCALE ?? 2), isMobile: true, hasTouch: true, ignoreHTTPSErrors: true });
+  const page = await ctx.newPage(); page.setDefaultTimeout(process.env.LIVE ? 20000 : 8000);
   const errors = [], calls = [];
   page.on('pageerror', (e) => !/wake lock/.test(e.message) && errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && process.env.DEBUG && console.log('console:', m.text().slice(0, 300)));
@@ -90,7 +90,12 @@ let dump = async () => {};
   assert.equal(username, 'roadscholar');
   await page.getByRole('button', { name: /Number 1, maya_k/ }).click(); await page.getByText('MCAT in April').waitFor(); await shot('12-friend');
   await scroll(560); await shot('13-friend-lower'); await scroll(1300); await shot('14-friend-map');
-  await tap('Close'); await page.clock.fastForward(1500); await tap('Profile', 'tab'); await tap('Settings'); await shot('15-settings');
+  await tap('Close'); await page.clock.fastForward(1500); await tap('Profile', 'tab'); await tap('Settings'); await page.getByText('Vibration').waitFor(); await shot('15-settings');
+  for (const [name, key] of [['Vibration', 'haptics'], ['Notifications', 'alerts'], ['Pomodoro breaks', null]]) {
+    await page.getByRole('switch', { name }).click(); await page.waitForTimeout(150);
+    const s = await page.evaluate((id) => JSON.parse(localStorage.getItem('nomad:v1:' + id)), U(1)); assert.equal(key ? s[key] : s.pomodoro.enabled, false, name);
+  }
+  await scroll(900); await shot('15b-settings');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth); assert.ok(wide <= 393, `overflow ${wide}`);
   await page.setViewportSize({ width: 360, height: 640 }); await shot('16-small');
   assert.deepEqual(errors, []);

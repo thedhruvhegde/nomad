@@ -1,15 +1,19 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
-/** Nomad's one illustration: a line-drawn camel. scripts/icon.cjs draws the app icon from the same paths. */
-export const CAMEL = [
-  'M27 101 L28 76 C20 70 17 60 21 52 C24 46 30 45 34 42 C37 31 42 24 49 24 C56 24 60 32 64 40 C70 45 77 45 81 39 C84 34 84 27 86 21 C88 14 95 11 102 14 L111 18 C115 20 114 26 109 27 L101 28 C99 37 98 46 94 55 C91 63 87 69 81 73 L82 101 L74 101 L72 77 C61 80 50 80 39 78 L36 101 Z',
-  'M46 80 L47 95 M64 79 L64 95', 'M20 54 C14 58 13 65 15 71', 'M89 15 L88 8 L95 12',
-];
-export function Camel({ size, tint = '#000000', weight = 3.2 }: { size: number; tint?: string; weight?: number }) {
+/** Nomad's one illustration: a camel. scripts/icon.cjs draws the app icon from the same paths. */
+export const BODY = 'M34 106 L31.5 80 C23.5 74 20 64 23.5 55 C26 48 32 45.5 36 40 C40 29 44 21 52 21 C60 21 63 31 67 39 C70.5 46 77.5 45 80.5 37 C83 30 83 25 86 19 C89 13 95 10.5 101 13 L111 17.5 C115.5 19.5 115 26 110 26.5 L100 27.5 C98 27.7 97 29 96.7 31 C95.5 42 93.5 51 89 59 C86.5 63.5 85.3 67 84.8 72 L82 106 L75 106 L72.5 80 C72 76 69.5 73.5 65.5 74 C58 75 52 75 47.5 74.5 C44.5 74.3 43 76 42.7 79 L41 106 Z';
+export const EAR = 'M89 16 L88.5 8.5 L95 12.5';
+export const TAIL = 'M23.5 56 C17.5 60 16.5 67 18 73';
+/** Outlined on light screens; `solid` for small marks. */
+export function Camel({ size, tint = '#000000', weight = 3.2, solid, sun }: { size: number; tint?: string; weight?: number; solid?: boolean; sun?: boolean }) {
+  const line = { stroke: tint, strokeWidth: weight, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    <Svg width={size} height={size} viewBox="4 0 116 110" accessible={false}>
-      {CAMEL.map((d) => <Path key={d} d={d} fill="none" stroke={tint} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" />)}
-      <Circle cx={100} cy={19.5} r={1.6} fill={tint} />
+    <Svg width={size} height={size} viewBox="8 0 114 110" accessible={false}>
+      {sun ? <><Circle cx={52} cy={31} r={26} fill="#ffbd2e" /><Path d={BODY} fill="#ffffff" stroke="#ffffff" strokeWidth={weight + 8} strokeLinejoin="round" /></> : null}
+      <Path d={EAR} fill={solid ? tint : 'none'} {...line} />
+      <Path d={BODY} fill={solid ? tint : 'none'} {...line} />
+      <Path d={TAIL} fill="none" {...line} />
+      {solid ? null : <Circle cx={101} cy={19.5} r={1.8} fill={tint} />}
     </Svg>
   );
 }

@@ -1,11 +1,22 @@
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import Animated, { LinearTransition, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { feel } from '../lib/feel';
 import { color, face, MAX_WIDTH, radius, space, type, type TypeName } from './theme';
 
 type Tone = 'ink' | 'charcoal' | 'body' | 'mute' | 'onDark' | 'onDarkMute';
 export function T({ as = 'body', tone = 'ink', style, ...p }: TextProps & { as?: TypeName; tone?: Tone; children: ReactNode }) {
   return <Text maxFontSizeMultiplier={type[as].fontSize >= 30 ? 1.2 : 1.6} {...p} style={[type[as], { color: color[tone] }, style]} />;
+}
+
+const APressable = Animated.createAnimatedComponent(Pressable);
+const SPRING = { damping: 20, stiffness: 420, mass: 0.6 };
+/** Everything tappable gives a little under the finger and springs back. */
+export function Touch({ style, give = 0.97, touch, onPress, ...p }: Omit<PressableProps, 'style' | 'onPressIn' | 'onPressOut'> & { style?: StyleProp<ViewStyle>; give?: number; touch?: 'pick' | 'press' }) {
+  const down = useSharedValue(0);
+  const move = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * (1 - give) }], opacity: 1 - down.value * 0.2 }));
+  return <APressable {...p} style={[style, move]} onPressIn={() => { down.value = withSpring(1, SPRING); }} onPressOut={() => { down.value = withSpring(0, SPRING); }} onPress={(e) => { if (touch) feel(touch); onPress?.(e); }} />;
 }
 
 type ButtonProps = { label: string; onPress(): void; kind?: 'primary' | 'secondary' | 'onDark'; small?: boolean; disabled?: boolean; busy?: boolean; style?: StyleProp<ViewStyle> };
@@ -14,10 +25,10 @@ export function Button({ label, onPress, kind = 'primary', small, disabled, busy
   const off = disabled || busy;
   const dark = kind === 'primary' && !disabled;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onPress} hitSlop={small ? 6 : 0}
-      style={({ pressed }) => [s.button, small ? s.small : s.large, kind === 'secondary' && s.outline, { backgroundColor: disabled ? color.soft : dark ? (pressed ? '#262626' : color.ink) : pressed ? color.soft : color.canvas }, style]}>
+    <Touch touch="press" accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onPress} hitSlop={small ? 6 : 0}
+      style={[s.button, small ? s.small : s.large, kind === 'secondary' && s.outline, { backgroundColor: disabled ? color.soft : dark ? color.ink : color.canvas }, style]}>
       {busy ? <ActivityIndicator color={dark ? color.onDark : color.ink} /> : <T as={small ? 'smallStrong' : 'strong'} numberOfLines={1} tone={disabled ? 'body' : dark ? 'onDark' : 'ink'}>{label}</T>}
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -28,10 +39,10 @@ export function Link({ label, onPress, tone = 'ink', as = 'small' }: { label: st
 /** Selectable pill: black when on, soft gray when off. */
 export function Chip({ label, on, onPress, disabled }: { label: string; on?: boolean; onPress(): void; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} onPress={onPress} hitSlop={{ top: 4, bottom: 4 }}
-      style={({ pressed }) => [s.chip, { backgroundColor: on ? color.ink : pressed ? color.hairline : '#f5f5f5' }]}>
+    <Touch touch="pick" give={0.94} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} onPress={onPress} hitSlop={{ top: 4, bottom: 4 }}
+      style={[s.chip, { backgroundColor: on ? color.ink : '#f5f5f5' }]}>
       <T as="smallStrong" tone={on ? 'onDark' : disabled ? 'mute' : 'ink'}>{label}</T>
-    </Pressable>
+    </Touch>
   );
 }
 /** One line of pills that scrolls to the screen edge instead of wrapping into a grid. */
@@ -64,13 +75,40 @@ export function Section({ title, right, children }: { title: string; right?: Rea
 export function Row({ children, onPress, label, last }: { children: ReactNode; onPress?(): void; label?: string; last?: boolean }) {
   const body = [s.row, !last && { borderBottomWidth: 1, borderColor: color.hairline }];
   return onPress
-    ? <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [body, pressed && { opacity: 0.5 }]}>{children}</Pressable>
+    ? <Touch give={0.985} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={body}>{children}</Touch>
     : <View style={body}>{children}</View>;
 }
-export function Screen({ children }: { children: ReactNode }) {
+/** A labeled on/off setting. */
+export function Toggle({ label, hint, on, onChange, last }: { label: string; hint?: string; on: boolean; onChange(on: boolean): void; last?: boolean }) {
+  return (
+    <Row last={last}>
+      <View style={{ flex: 1 }}><T as="strong">{label}</T>{hint ? <T as="small" tone="body">{hint}</T> : null}</View>
+      <Switch accessibilityLabel={label} value={on} onValueChange={(v) => { onChange(v); feel('pick'); }} trackColor={{ true: color.ink, false: color.hairline }} thumbColor={color.canvas} {...(Platform.OS === 'web' ? { activeThumbColor: color.canvas } : null)} ios_backgroundColor={color.hairline} />
+    </Row>
+  );
+}
+/** Pulsing placeholder rows, so a list keeps its shape while it loads. */
+export function Loading({ rows = 3 }: { rows?: number }) {
+  const pulse = useSharedValue(1);
+  useEffect(() => { pulse.value = withRepeat(withTiming(0.45, { duration: 700 }), -1, true); }, []);
+  const fade = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  return (
+    <Animated.View accessibilityLabel="Loading" style={fade}>
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} style={s.row}>
+          <View style={{ width: 40, height: 40, borderRadius: 40, backgroundColor: '#f0f0f0' }} />
+          <View style={{ height: 14, borderRadius: 14, width: `${50 - i * 8}%`, backgroundColor: '#f0f0f0' }} />
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+export function Screen({ children, onRefresh }: { children: ReactNode; onRefresh?(): Promise<unknown> }) {
+  const [busy, setBusy] = useState(false);
   const inset = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.canvas }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+      refreshControl={onRefresh && Platform.OS !== 'web' ? <RefreshControl tintColor={color.ink} refreshing={busy} onRefresh={() => { setBusy(true); void onRefresh().finally(() => setBusy(false)); }} /> : undefined}
       contentContainerStyle={{ paddingTop: inset.top, paddingBottom: inset.bottom + space.section, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
       {children}
     </ScrollView>
@@ -97,7 +135,7 @@ export function TerminalCard({ children }: { children: ReactNode }) {
 }
 /** White panel that sits over a map. */
 export function Sheet({ children, bottom }: { children: ReactNode; bottom: number }) {
-  return <View style={[s.sheet, { paddingBottom: bottom + space.xl }]}>{children}</View>;
+  return <Animated.View layout={Platform.OS === 'web' ? undefined : LinearTransition.duration(240)} style={[s.sheet, { paddingBottom: bottom + space.xl }]}>{children}</Animated.View>;
 }
 
 const s = StyleSheet.create({

@@ -2,6 +2,7 @@ import { memo, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { feel } from '../lib/feel';
 import { duration } from '../core/pomodoro';
 import { contributionGrid, slices } from '../core/stats';
 import outline from '../data/outline.json';
@@ -43,7 +44,7 @@ export function ProfileCard({ name, bio, m, focusS, miles, streak, days, tags, t
   const turn = useSharedValue(0);
   const front = useAnimatedStyle(() => ({ transform: [{ perspective: 1200 }, { rotateY: `${interpolate(turn.value, [0, 1], [0, 180])}deg` }], opacity: turn.value < 0.5 ? 1 : 0 }));
   const rear = useAnimatedStyle(() => ({ transform: [{ perspective: 1200 }, { rotateY: `${interpolate(turn.value, [0, 1], [180, 360])}deg` }], opacity: turn.value < 0.5 ? 0 : 1 }));
-  const flip = () => { turn.value = withSpring(back ? 0 : 1, { damping: 18, stiffness: 120 }); setBack(!back); };
+  const flip = () => { feel('press'); turn.value = withSpring(back ? 0 : 1, { damping: 18, stiffness: 120 }); setBack(!back); };
   const grid = useMemo(() => contributionGrid(days, today, 18), [days, today]);
   const cell = width ? (width - 48 - 17 * 4) / 18 : 0;
   const parts = slices(tags, 4), total = parts.reduce((s, [, n]) => s + n, 0);
@@ -55,7 +56,7 @@ export function ProfileCard({ name, bio, m, focusS, miles, streak, days, tags, t
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={{ height: H }}>
       {face(front, back, <>
         {width > 0 && <View style={{ position: 'absolute', top: 0, left: 0 }}><CardMap m={m} width={width} height={288} /></View>}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 24 }}><Camel size={36} tint={color.onDark} /><T as="caption" tone="onDarkMute">{since ?? 'Tap to turn over'}</T></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 24 }}><Camel size={36} tint={color.onDark} solid /><T as="caption" tone="onDarkMute">{since ?? 'Tap to turn over'}</T></View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 24, paddingTop: 20, gap: 16, backgroundColor: color.dark }}>
           <View style={{ gap: 4 }}>
             <T as="heading" tone="onDark" numberOfLines={1}>{name}</T>
